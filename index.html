@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="9gCulzjh7BZ2QfqjkwsKnj">
+<head data-page-node-id="CJDf5nSPBoyYZd7Jl5cbdj">
+  <meta charset="UTF-8" data-page-node-id="Wi1VHN6oAypMSCWMbNCK9d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ue9JFm1xvhqKOW0NmzSHe3" />
+  <title>AI投研助手 · 盘面与自选股监测</title>
+  <link rel="stylesheet" href="styles.css" data-page-node-id="7FspL4FzwlN4agT69lqxOa" />
+  <script src="echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body data-page-node-id="2gePdkAHzSE78p4mjzPnCp">
+
+<!-- ============ 登录 ============ -->
+<div id="loginView" class="login-wrap" data-page-node-id="TsIKGBaaE9HRY0ebTtSKWe">
+  <div class="login-card" data-page-node-id="IwqChQMCpf1X4LozIMPrYC">
+    <div class="login-mark" data-page-node-id="CAcvsKcYQAQqzo0cyrAnQR">AI</div>
+    <h1 data-page-node-id="eBJZM2H49fLw6pLHCPC41d">AI投研助手</h1>
+    <p class="login-sub" data-page-node-id="S2CfMZva62LNwyjuhrAGFq">盘面监测 · 自选股跟踪 · 交易复盘 · 盘前情报</p>
+
+    <div id="authTabs" class="login-tabs">
+      <button class="login-tab active" type="button" data-auth-pane="password">密码登录</button>
+      <button class="login-tab" type="button" data-auth-pane="otp">验证码登录</button>
+    </div>
+
+    <div id="authPasswordPane" class="auth-pane">
+      <div class="field">
+        <label>邮箱账号</label>
+        <input id="pwdEmail" type="email" placeholder="you@example.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input id="pwdPassword" type="password" placeholder="登录密码" autocomplete="current-password" />
+      </div>
+      <button id="pwdLoginBtn" class="btn btn-primary btn-block" type="button">登录</button>
+      <div class="auth-links">
+        <button id="showSignupBtn" class="btn btn-text btn-sm" type="button">注册并设置密码</button>
+        <button id="showResetBtn" class="btn btn-text btn-sm" type="button">忘记密码？</button>
+      </div>
+    </div>
+
+    <div id="authOtpPane" class="auth-pane hidden">
+      <div class="field">
+        <label>邮箱</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <button id="sendCodeBtn" class="btn btn-ghost btn-block" type="button">获取验证码</button>
+      <div class="field">
+        <label>验证码</label>
+        <input id="loginCode" type="text" placeholder="6 位验证码" autocomplete="one-time-code" />
+      </div>
+      <button id="loginBtn" class="btn btn-primary btn-block" type="button">登录 / 注册</button>
+    </div>
+
+    <div id="authSignupPane" class="auth-pane hidden">
+      <div class="auth-pane-title">注册账号 <span class="muted small">邮箱验证码验证后设置密码</span></div>
+      <div class="field">
+        <label>邮箱</label>
+        <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <button id="signupSendBtn" class="btn btn-ghost btn-block" type="button">获取注册验证码</button>
+      <div class="field">
+        <label>验证码</label>
+        <input id="signupCode" type="text" placeholder="6 位验证码" autocomplete="one-time-code" />
+      </div>
+      <div class="field">
+        <label>设置密码（至少 8 位）</label>
+        <input id="signupPassword" type="password" placeholder="设置登录密码" autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label>确认密码</label>
+        <input id="signupPassword2" type="password" placeholder="再次输入密码" autocomplete="new-password" />
+      </div>
+      <button id="signupBtn" class="btn btn-primary btn-block" type="button">注册并登录</button>
+      <div class="auth-links"><button id="signupBackBtn" class="btn btn-text btn-sm" type="button">返回登录</button></div>
+    </div>
+
+    <div id="authResetPane" class="auth-pane hidden">
+      <div class="auth-pane-title">找回密码 <span class="muted small">通过邮箱验证码重置</span></div>
+      <div class="field">
+        <label>邮箱</label>
+        <input id="resetEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <button id="resetSendBtn" class="btn btn-ghost btn-block" type="button">获取重置验证码</button>
+      <div class="field">
+        <label>验证码</label>
+        <input id="resetCode" type="text" placeholder="6 位验证码" autocomplete="one-time-code" />
+      </div>
+      <div class="field">
+        <label>新密码（至少 8 位）</label>
+        <input id="resetPassword" type="password" placeholder="设置新密码" autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label>确认新密码</label>
+        <input id="resetPassword2" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
+      </div>
+      <button id="resetSubmitBtn" class="btn btn-primary btn-block" type="button">重置密码并登录</button>
+      <div class="auth-links"><button id="resetBackBtn" class="btn btn-text btn-sm" type="button">返回登录</button></div>
+    </div>
+
+    <div id="loginMsg" class="login-msg" data-page-node-id="35cjOLjCiOdPx0agoCm6ik"></div>
+    <p class="login-foot" data-page-node-id="PRwpmsMbZI77ocmTLt2LXG">账号使用邮箱，可用密码或验证码登录。你的自选股、交易记录和情报数据仅对你可见。</p>
+  </div>
+</div>
+
+<!-- ============ 主体 ============ -->
+<div id="appView" class="app-shell hidden" data-page-node-id="d0VgbHALfuH9dLBMTPMuuN">
+
+  <header class="topbar" data-page-node-id="7yACiDnGPd6yrpUiMGktzp">
+    <div class="brand" data-page-node-id="9byF2rE4YrRmJnW0Jwei7e"><span class="brand-mark" data-page-node-id="7NTuTK14odVMflspKSWV5b">AI</span><span data-page-node-id="ozDFFsVl0WoyherAXSU9wM">AI投研助手</span></div>
+    <div class="top-center" data-page-node-id="hW0V4vijBdWgNC6AghL7E4">
+      <span id="marketStatus" class="pill pill-gray" data-page-node-id="lAzW6SlWIXzjz6LnQfJLWA">--</span>
+      <span id="clock" class="clock" data-page-node-id="rnFRA4hVYiW0rRvEtcQe2H"></span>
+    </div>
+    <div class="top-right" data-page-node-id="yPDlipnLM4YDVHFEqVx7tw">
+      <span id="refreshInfo" class="muted small" data-page-node-id="utLUgBZwotE8VZeDLFQsC4" title="点击查看刷新明细"></span>
+      <div class="refresh-group">
+        <button id="refreshBtn" class="btn btn-ghost btn-sm refresh-main" data-page-node-id="2dGOZFZLjLHs4G4FdbTGp5" title="一键刷新全系统数据（不含 AI 调用）">↻ 一键刷新</button>
+        <button id="refreshMenuBtn" class="btn btn-ghost btn-sm refresh-caret" title="更多刷新方式" aria-haspopup="true" aria-expanded="false">▾</button>
+        <div id="refreshMenu" class="refresh-menu hidden">
+          <div class="rm-title">选择刷新范围</div>
+          <button type="button" data-rmode="all"><b>全量刷新</b><span>所有数据与图表，不调用 AI</span></button>
+          <button type="button" data-rmode="ai"><b>含 AI 研判</b><span>额外生成一次助理自动汇报</span></button>
+          <button type="button" data-rmode="deep"><b>深度刷新</b><span>含历史回溯、龙虎榜席位同步</span></button>
+          <button type="button" data-rmode="quotes"><b>仅刷新行情</b><span>指数 + 自选股，最轻量</span></button>
+          <div class="rm-foot">行情每 30 秒仍会自动刷新；点击顶部状态文字可查看上次刷新明细。</div>
+        </div>
+      </div>
+      <span id="userLabel" class="user-label" data-page-node-id="dgbQOY5d2S6BKiFWu5aoag"></span>
+      <button id="logoutBtn" class="btn btn-text btn-sm" data-page-node-id="ak9h0W75nALHpwyuH5Wxjn">退出</button>
+    </div>
+    <div id="refreshProgress" class="refresh-progress"><i></i></div>
+  </header>
+
+  <div id="refreshReport" class="refresh-report hidden">
+    <div class="rr-head"><b>刷新明细</b><span id="refreshReportMeta" class="muted small"></span><button id="refreshReportClose" class="btn btn-text btn-sm">收起</button></div>
+    <div id="refreshReportList" class="rr-list"></div>
+  </div>
+
+  <aside class="sidebar" data-page-node-id="o61dUqNmGqSuh3DTCj96UW">
+    <div class="side-title" data-page-node-id="IzI9MuTQvqQ7kfNx6A1khn">工作台</div>
+    <button class="nav-item active" data-view="overview" data-page-node-id="E40v3PLKJMMiuEBZUCXwnM"><span class="nav-ico" data-page-node-id="iHiXBTyB9sjp7GoTWyBSjh">▦</span>总览</button>
+    <button class="nav-item" data-view="watchlist" data-page-node-id="ilxdY8mA83oADhJbcGX1mt"><span class="nav-ico" data-page-node-id="kwhx0hMmShdDUNm65IC1Z3">☆</span>自选股</button>
+    <button class="nav-item" data-view="trades" data-page-node-id="I1wtBxoYJAl1FMqbfnUQCJ"><span class="nav-ico" data-page-node-id="hm8npJGHEEKQmMrUHPuSAA">⇄</span>交易与收益</button>
+    <button class="nav-item" data-view="flow" data-page-node-id="TVNdsFJo74r8uOV0mn6a7c"><span class="nav-ico" data-page-node-id="5V0pXUzdtruHbmfBszEe8m">≈</span>资金与离场</button>
+    <button class="nav-item" data-view="review" data-page-node-id="CLLeymfmR5n1pxJqsfiVq3"><span class="nav-ico" data-page-node-id="Y6XuOIoNJFUbAhl1CmgZ6g">⌁</span>分时与复盘</button>
+    <button class="nav-item" data-view="intel" data-page-node-id="pXH3X04H0HziryWWXKlaLl"><span class="nav-ico" data-page-node-id="P8RIIKUTQaOLumFBtCcWZr">✦</span>盘前情报</button>
+    <button class="nav-item" data-view="sentiment" data-page-node-id="HsGKgtP98uuPyvr9p4t0tB"><span class="nav-ico" data-page-node-id="iCSs5LJoV6FaYAXbSY2lnV">◔</span>情绪可视化</button>
+    <button class="nav-item" data-view="lhb"><span class="nav-ico">⌂</span>营业部与游资</button>
+    <button class="nav-item" data-view="ai" data-page-node-id="vvFkjskdqtpnYdyxtBptAX"><span class="nav-ico" data-page-node-id="apOBuVuNvWw1z5tv9nHSTa">◈</span>AI 助理</button>
+    <button class="nav-item" data-view="settings" data-page-node-id="3bArmLr4ewZSeXQ81TNqjY"><span class="nav-ico" data-page-node-id="uc20rEzAJchUXEsE1PutCr">⚙</span>设置</button>
+    <div class="side-foot" data-page-node-id="cp0pIPv2PDAI77RRp8cx42">
+      <div class="side-note" data-page-node-id="cSHwEljB99RFxmfipCA5gA">行情/分时：腾讯 · 东方财富<br  data-page-node-id="qtJHTp4afKrCC7ZUdcnvlU"/>龙虎榜：东方财富数据中心<br/>资金流与情绪分为统计代理指标</div>
+    </div>
+  </aside>
+
+  <main class="main" data-page-node-id="vTWlBs1pgB0W9qLfbzHpNK">
+
+    <!-- 总览 -->
+    <section class="view active" id="view-overview" data-page-node-id="sPfB7QPft0k3p1EBYaYl8d">
+      <div class="page-head" data-page-node-id="dGHf5SJlzuRrXQxzUz0wlA">
+        <div data-page-node-id="n4kx8Apnzix1ZD0IsH5uZn"><h2 data-page-node-id="K5K27muuj3L0H8bLeJIGwC">盘面总览</h2><p class="sub" data-page-node-id="w4tnbGOH87szHjn9ZDsGB6">指数、自选股实时快照与异动提醒</p></div>
+        <div id="alertCount" class="alert-count" data-page-node-id="UbUM3tCC3viJqAdxcICW8F">无异动</div>
+      </div>
+
+      <div id="indexCards" class="index-grid" data-page-node-id="E5gr7hTO6VdmY32blTXMTA"></div>
+
+      <div id="alertBanner" class="alert-banner hidden" data-page-node-id="zxzxxvfDM6sxgGNnbvBYdS"></div>
+
+      <div class="grid-2" data-page-node-id="rwgTe79PUOjC9GQ6vtOyiR">
+        <div class="card" data-page-node-id="Kjy6errRNbhNV0NsVdqVVa">
+          <div class="card-head" data-page-node-id="FwEBLzK6CaxYDcyXo29KDM"><h3 data-page-node-id="nnpVROJUUE2Mjo8mGB3Nxe">自选股行情</h3><button class="btn btn-text btn-sm" data-goto="watchlist" data-page-node-id="cuI9I3YEFuFEKHFYh0f1v4">管理 →</button></div>
+          <div class="table-wrap" data-page-node-id="rUDZw3dg9HZyFtcV4Tsxj0"><table class="table" id="overviewTable" data-page-node-id="y09d47Iwqjp255hoYx7YGJ"></table></div>
+        </div>
+        <div class="card" data-page-node-id="9dKd62xkz5BgZN9cu12eWR">
+          <div class="card-head" data-page-node-id="pccylVpC4QQcp5jgaors7w"><h3 id="detailTitle" data-page-node-id="VxfgIq2eTXVsoZwEo2gTB5">个股详情</h3><span id="detailMeta" class="muted small" data-page-node-id="cTrTEztKF8nSfiGVzJPQDj"></span></div>
+          <div id="klineTools" class="chart-tools hidden" data-page-node-id="dmV1Q43LRxfvaYBkFrZlHh">
+            <span class="muted small" data-page-node-id="Q5SXLThnRqUmeNDPepfv53">K线操作</span>
+            <button class="btn btn-text btn-sm" data-kzoom="in" title="放大显示区间" data-page-node-id="tH1uLbkJy5ooGBStp5C2Wa">＋ 放大</button>
+            <button class="btn btn-text btn-sm" data-kzoom="out" title="缩小显示区间" data-page-node-id="J3KlWWYlGwEc1zglmiv3PP">－ 缩小</button>
+            <button class="btn btn-text btn-sm" data-kzoom="reset" title="显示全部数据" data-page-node-id="d4cdym8u57uzNeeNpGTAQ2">复位</button>
+            <span class="tool-sep" data-page-node-id="y1sQvkFBYcWQoIkDqJ0P6N"></span>
+            <button class="btn btn-text btn-sm" data-krange="20" data-page-node-id="fdLhGGo35fJONYfl0L9EYc">近20日</button>
+            <button class="btn btn-text btn-sm" data-krange="60" data-page-node-id="U2bBWLWvXpeP9evAPbQWSE">近60日</button>
+            <button class="btn btn-text btn-sm" data-krange="120" data-page-node-id="95W42LavslxgaWEJt1h2i7">全览</button>
+            <span class="muted small" data-page-node-id="okO95SqmtX2J1yU6swwe7U">滚轮缩放 · 拖拽平移</span>
+          </div>
+          <div id="detailEmpty" class="empty" data-page-node-id="Dz8v18QKMkgwafmoHHQ9Cy">点击左侧自选股，查看 K 线与资金流</div>
+          <div id="detailBody" class="hidden" data-page-node-id="IMw40Fl5XVVRc1hF8jDhjD">
+            <div id="klineChart" class="chart chart-k" data-page-node-id="BVLI0NEmMlnO0i85kf0XXp"></div>
+            <div id="flowChart" class="chart chart-f" data-page-node-id="A955EiayveUtesSbk001V8"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 个股精选：当日涨幅前 2 热门板块内的六条件量化筛选 -->
+      <div class="card" id="picksCard">
+        <div class="card-head">
+          <div>
+            <h3>个股精选 <span id="picksBadge" class="pk-badge">待筛选</span></h3>
+            <div class="pk-sub muted small">取当日涨幅最高的前 2 个板块，按六项条件逐层筛选，输出前 3 只并附筛选理由</div>
+          </div>
+          <div class="form-row compact">
+            <select id="pickNorthMode" class="input select-s" title="北向资金条件的取数口径">
+              <option value="proxy">北向：代理判定</option>
+              <option value="hold">北向：仅陆股通标的</option>
+              <option value="off">北向：忽略该条件</option>
+            </select>
+            <button id="picksRefreshBtn" class="btn btn-ghost btn-sm">重新筛选</button>
+          </div>
+        </div>
+        <div id="picksNote" class="pk-note"></div>
+        <div id="picksMeta" class="pk-meta"></div>
+        <div id="picksList" class="pk-list"><div class="empty">正在扫描热门板块成分股…</div></div>
+        <div id="picksNear" class="pk-near hidden"></div>
+        <div id="picksFoot" class="pk-foot"></div>
+      </div>
+
+      <div class="card" id="sectorCard">
+        <div class="card-head">
+          <h3>板块与成分股</h3>
+          <div class="form-row compact">
+            <select id="sectorType" class="input select-s">
+              <option value="2">二级行业</option>
+              <option value="1">一级行业</option>
+              <option value="3">概念板块</option>
+              <option value="4">地域板块</option>
+            </select>
+            <select id="sectorSort" class="input select-s">
+              <option value="f3">按涨幅</option>
+              <option value="f8">按换手率</option>
+              <option value="name">按名称</option>
+            </select>
+            <input id="sectorSearch" class="input" placeholder="搜索板块或成分股" style="width:160px" />
+            <button id="sectorRefreshBtn" class="btn btn-ghost btn-sm">刷新板块</button>
+          </div>
+        </div>
+        <div id="sectorHint" class="hint"></div>
+        <div class="sector-layout">
+          <div class="sector-col">
+            <div class="muted small" id="sectorListMeta" style="margin-bottom:8px">板块列表 · 点击查看详情</div>
+            <div id="sectorList" class="sector-list"><div class="empty">加载中…</div></div>
+          </div>
+          <div class="sector-col">
+            <div class="card-head" style="margin-bottom:8px"><h3 id="sectorStockTitle">成分股</h3><span id="sectorStockMeta" class="muted small"></span></div>
+            <div class="table-wrap"><table class="table" id="sectorStockTable"><tbody><tr><td class="empty">请先选择左侧板块</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-page-node-id="UtXTZQAAttHgCHPxOgGAVf">
+        <div class="card-head" data-page-node-id="awHCdSbXHwAbVNKs2zhjp1"><h3 data-page-node-id="rVNksdOunWDSQUyDHMKrUn">最新情报</h3><button class="btn btn-text btn-sm" data-goto="intel" data-page-node-id="lYmgnPb1WeHrWcy6Q8XAYg">全部 →</button></div>
+        <div id="overviewNews" class="news-strip" data-page-node-id="NNVw4kmtrMYqxnnOH7fy43"></div>
+      </div>
+    </section>
+
+    <!-- 自选股 -->
+    <section class="view" id="view-watchlist" data-page-node-id="tz9icZrQPA1cG4xX2UFS8g">
+      <div class="page-head" data-page-node-id="VtSe7veiULzFY5rMqExo0G"><div data-page-node-id="WdxYOZXMaHMIQAsokFiCrq"><h2 data-page-node-id="tUmnL3xVSPQi0e6BPFN5nZ">自选股管理</h2><p class="sub" data-page-node-id="fMjxXTMqyyRzt7CvPBlaqa">添加后自动回溯 120 个交易日行情与资金流，建立历史库</p></div></div>
+      <div class="card" data-page-node-id="a1MSh7YSEPH5v8gtq2NpMa">
+        <div class="form-row" data-page-node-id="rmd08g5HhuG1M9U0AVeRoC">
+          <input id="addCode" class="input" placeholder="6 位股票代码，如 600519" maxlength="6" data-page-node-id="nLgHln8jSdEb9Ola5wjcee" />
+          <input id="addName" class="input" placeholder="名称（可留空自动获取）" data-page-node-id="CYvWEV6oR8sTV4TNLoCH7a" />
+          <button id="addStockBtn" class="btn btn-primary" data-page-node-id="hSuhLnIS3uAtwtbmT5xdUY">添加并回溯</button>
+          <button id="backfillAllBtn" class="btn btn-ghost" data-page-node-id="EcaG3FY1xXGMZqWomnRMDB">补全历史数据</button>
+        </div>
+        <div id="addHint" class="hint" data-page-node-id="KSwipBmWqDOnfBVGLL6pEE"></div>
+      </div>
+      <div class="card" data-page-node-id="aPLvWUNTIWjmD6JtrgUifY">
+        <div class="card-head" data-page-node-id="IFleAtFHayZ0M1q2SknnEM"><h3 data-page-node-id="Q7VIw36DFzES9CuxCpm7UJ">我的自选股</h3><span class="muted small" data-page-node-id="IoRxjYa0HccyhD5H2o7Kra">修改了阈值后点击对应行保存</span></div>
+        <div class="table-wrap" data-page-node-id="GBoiYJif6ZKCBAgTzbMAOT"><table class="table" id="watchlistTable" data-page-node-id="EjhPnrH6AUSYzspXi5fLrw"></table></div>
+      </div>
+    </section>
+
+    <!-- 交易 -->
+    <section class="view" id="view-trades" data-page-node-id="lFj1YKQAIdZErpBqihjenP">
+      <div class="page-head" data-page-node-id="VGds3RUt6DpVEzXBzJ7aTo"><div data-page-node-id="N55CZJ2bqBbumGqsWrrgAM"><h2 data-page-node-id="NDAFPaSAbW1Er5B2DX38sK">交易与收益</h2><p class="sub" data-page-node-id="qJ5DrWv91Moovqea7zPJhz">按先进先出（FIFO）匹配买卖点，自动计算已实现与浮动收益，并提供胜率、盈亏比与收益曲线分析</p></div></div>
+      <div class="stat-grid" id="tradeStats" data-page-node-id="mTexKYdvZDE8UeCFsXDYBW"></div>
+
+      <div class="card" id="btCard">
+        <div class="card-head bt-head">
+          <div>
+            <h3>买入时机监控 <span id="btBadge" class="bt-badge">等待数据</span></h3>
+            <p class="sub small">上午窗口 09:30–10:40 · 尾盘窗口 14:40–15:00；分时回踩均价线（VWAP）且未破位时，给出买入 / 止损 / 止盈参考价</p>
+          </div>
+          <button id="btRefreshBtn" class="btn btn-ghost btn-sm">↻ 立即检测</button>
+        </div>
+        <div id="btStatusBar" class="bt-status">
+          <div class="bt-win"><span class="bt-k">当前窗口</span><b id="btWindowLabel">--</b><span id="btWindowDesc" class="muted small"></span></div>
+          <div class="bt-clock"><span class="bt-k">北京时间</span><b id="btClock">--:--:--</b></div>
+          <div class="bt-auto"><label class="bt-check"><input type="checkbox" id="btAuto" checked /> 自动监控</label>
+            <select id="btInterval" class="input bt-input"><option value="1">每 1 分钟</option><option value="2">每 2 分钟</option><option value="3">每 3 分钟</option><option value="5">每 5 分钟</option></select>
+            <span id="btAutoMeta" class="muted small"></span></div>
+        </div>
+        <div class="bt-params">
+          <label>监控范围 <select id="btScope" class="input bt-input"><option value="watchlist">全部自选股</option><option value="picks">个股精选结果</option><option value="selected">仅当前选中</option></select></label>
+          <label>回踩容差 <select id="btTouchPct" class="input bt-input"><option value="0.2">±0.20%</option><option value="0.25" selected>±0.25%</option><option value="0.35">±0.35%</option><option value="0.5">±0.50%</option></select></label>
+          <label>止损缓冲 <select id="btStopPct" class="input bt-input"><option value="0.6">0.6%</option><option value="1" selected>1.0%</option><option value="1.5">1.5%</option><option value="2">2.0%</option></select></label>
+          <label>目标盈亏比 <select id="btRR" class="input bt-input"><option value="1.5">1.5 : 1</option><option value="2" selected>2.0 : 1</option><option value="2.5">2.5 : 1</option><option value="3">3.0 : 1</option></select></label>
+        </div>
+        <div id="btFunnel" class="bt-funnel"></div>
+        <div id="btList" class="bt-list"><div class="empty">正在检测买入时机…</div></div>
+        <div id="btFoot" class="bt-foot"></div>
+      </div>
+
+      <div class="grid-2" data-page-node-id="QUxvyp4iAXmv3Rs05Pe3Xc">
+        <div class="card" data-page-node-id="yl0eStPAEs9jmGsiuxVI7H">
+          <div class="card-head" data-page-node-id="hYMlOmKHLPeAvdOOSwDwHO"><h3 data-page-node-id="h3RuiKhbNiMeeLrQE45Xwc">记录一笔交易</h3></div>
+          <div class="form-row compact trade-pick"><select id="tradePick" class="input"><option value="">从自选股快速填入代码…</option></select><span id="tradePickName" class="muted small"></span></div>
+          <div class="form-grid" data-page-node-id="M2dWyQONDt562CRkNk3Ae1">
+            <div class="field" data-page-node-id="lTDaPcaRckX2RzJajctQq1"><label data-page-node-id="hz5fTRPDxaCApMq8ivg37S">方向</label><select id="tradeSide" class="input" data-page-node-id="5HYefD1UvBxUQkYdCjHJye"><option value="buy" data-page-node-id="pteESowtMuCWHf8XDmelip">买入</option><option value="sell" data-page-node-id="DpVsxSpKOxqqkdgHdRxOrA">卖出</option></select></div>
+            <div class="field" data-page-node-id="iZ55DP6wK1wZRxgBwCXCkH"><label data-page-node-id="3dlY2npwzGhJ2P1y2p41gT">代码</label><input id="tradeCode" class="input" placeholder="600519" maxlength="6" data-page-node-id="kikMs6tnQvKBpsF1Fjc07t" /></div>
+            <div class="field" data-page-node-id="Fi8wv5O2OKboKCNfKaFX1k"><label data-page-node-id="8b5s6lXhH4FhxwkqL78bJx">价格</label><input id="tradePrice" class="input" type="number" step="0.01" placeholder="1456.00" data-page-node-id="FvB4jmE0QyuxdgQsAVabUy" /></div>
+            <div class="field" data-page-node-id="xUfVnzNVn4hVQvSmmbgRJP"><label data-page-node-id="iQU3bErb3Dmj4c4PI0sA17">数量（股）</label><input id="tradeQty" class="input" type="number" step="100" placeholder="100" data-page-node-id="BzKpMTo5JUav7ChBXq1HKl" /></div>
+            <div class="field" data-page-node-id="XYQ4nud5VLzbfsPtIFlGHc"><label data-page-node-id="hgSA8i7oSPSewlm7BHTB6P">时间</label><input id="tradeTime" class="input" type="datetime-local" data-page-node-id="PdXEkO8Arscz7BZwOxCpK6" /></div>
+            <div class="field" data-page-node-id="cJMZIHraRHcixPhJou8Xgf"><label data-page-node-id="uM4PZMHBXRksLXnhuzMRF1">费用（元）</label><input id="tradeFee" class="input" type="number" step="0.01" value="0" data-page-node-id="IHVMgW4IEbzHZwmVUlJQMV" /></div>
+            <div class="field span-2" data-page-node-id="VuNfI1Zcmu8GwYwBAfLFZG"><label data-page-node-id="vzMIgBQ8Oo01107s4CD42W">备注</label><input id="tradeNote" class="input" placeholder="如：突破平台买入 / 目标价减仓" data-page-node-id="zFRqipa1WYkcoMi9YaKncQ" /></div>
+          </div>
+          <div id="tradePreview" class="trade-preview hidden"></div>
+          <button id="addTradeBtn" class="btn btn-primary btn-block" data-page-node-id="OhcN4o0cwJ9TNYWsSJPMWa">保存交易</button>
+          <div id="tradeHint" class="hint" data-page-node-id="oHNH8Ia68vNSgNU09Xn9N6"></div>
+          <button id="exportTradesBtn" class="btn btn-ghost btn-sm btn-block" data-page-node-id="zYFLFypFl7pnbwPmxzlkIg">导出交易 CSV</button>
+          <button id="exportTradeSummaryBtn" class="btn btn-ghost btn-sm btn-block">导出收益汇总 CSV</button>
+        </div>
+        <div class="card" data-page-node-id="qXPGg65wZBf8wGAnvXkSDf">
+          <div class="card-head" data-page-node-id="uF51uyyCGFTw8XO3EoVs0j"><h3 data-page-node-id="lqyRqdxWwBCl2NL58T5507">当前持仓（按成本）</h3></div>
+          <div class="table-wrap" data-page-node-id="CyoDfPSSy2Ixu4pg14y3ze"><table class="table" id="positionTable" data-page-node-id="eFS1F6Xg7RcwvglTadlpT7"></table></div>
+        </div>
+      </div>
+      <div class="card" id="tradeAnalyticsCard">
+        <div class="card-head"><h3>收益分析</h3><span class="muted small">已实现口径基于 FIFO 配对平仓；浮动盈亏取实时行情</span></div>
+        <div class="grid-2">
+          <div class="gm-box"><div class="gm-box-title">累计已实现收益曲线 <span class="muted small">元</span></div><div id="tradePnlChart" class="chart chart-trade"></div></div>
+          <div class="gm-box"><div class="gm-box-title">按个股已实现盈亏 <span class="muted small">元</span></div><div id="tradeByCodeChart" class="chart chart-trade"></div></div>
+        </div>
+        <div id="tradeAnalyticsStats" class="trade-metrics"></div>
+      </div>
+      <div class="card" data-page-node-id="wZYSJOhEtMhjY74EgcWX74">
+        <div class="card-head" data-page-node-id="h8ckEMFC1e53iDRhBufoOD"><h3 data-page-node-id="dMrQ0YpyNZ1ToKcZOnbJJ4">交易流水</h3>
+          <div class="form-row compact">
+            <select id="tradeFilterCode" class="input select-w"><option value="ALL">全部股票</option></select>
+            <select id="tradeFilterSide" class="input select-w"><option value="ALL">全部方向</option><option value="buy">买入</option><option value="sell">卖出</option></select>
+            <input id="tradeFilterKey" class="input tr-filter-key" placeholder="搜索代码 / 备注" />
+          </div>
+        </div>
+        <div class="table-wrap" data-page-node-id="f6l5g3hV1p4wXlpUeyAshN"><table class="table" id="tradesTable" data-page-node-id="8AFqrEGvG7DSZxTl6BZreT"></table></div>
+      </div>
+    </section>
+
+    <!-- 资金 -->
+    <section class="view" id="view-flow" data-page-node-id="FtK1ixLVK5ErWMZlN0JWdx">
+      <div class="page-head" data-page-node-id="gSEWLNxZZtszUbyI2EarCn"><div data-page-node-id="xA1qOjOnG3Ei9PK4GJqniL"><h2 data-page-node-id="5ExHUEJCuAEXHqwPMPjVO0">资金与离场测算</h2><p class="sub" data-page-node-id="OTSHDc4l3KhF8aqTvVkp2x">大单/中小单净额为统计推断代理指标，不代表真实账户身份</p></div>
+        <div class="head-actions">
+          <button id="flowRefreshBtn" class="btn btn-ghost" type="button">↻ 刷新资金</button>
+          <select id="flowStockSelect" class="input select-w" data-page-node-id="gEOGUz2WG3sTIlYM3axIGg"></select>
+        </div>
+      </div>
+      <div class="stat-grid" id="flowStats" data-page-node-id="PbjOmuN0ikMADMqlVze5JT"></div>
+      <div class="grid-2" data-page-node-id="kEwz0YNcWUTVyV5M3lCPBm">
+        <div class="card" data-page-node-id="wZy7CkI3VYQeNlJFnHvFDl">
+          <div class="card-head" data-page-node-id="qrXNTFHyNaHG6ziCT5xBrb"><h3 data-page-node-id="MpkdZmIwMkAS10MqcdazHZ">近 30 日资金净额</h3><span class="muted small" data-page-node-id="y2DD0yp6z02kbhGfhaiY03">单位：亿元</span></div>
+          <div id="flowChartBig" class="chart chart-flowbig" data-page-node-id="jwlKZWE9RWUJJfCvdMEgOr"></div>
+        </div>
+        <div class="card" data-page-node-id="61jtgxrOh6x6p4G8DXoEIT">
+          <div class="card-head" data-page-node-id="L02ZwFd0CcSueiKeYaArAo"><h3 data-page-node-id="D3UjcIiUsIMnhJaTc97rSm">资金信号</h3></div>
+          <div id="flowSignals" class="signal-list" data-page-node-id="3jYoqwjaV8NVWOYuBVlUhM"></div>
+        </div>
+      </div>
+      <div class="card" data-page-node-id="B3CZSx229agdyTs4v1iZIk">
+        <div class="card-head" data-page-node-id="DeKcr10BxyXt2zaJjX4GNv"><h3 data-page-node-id="gKIAgHw0C3isaGc6JEtJ3k">离场收益情景测算</h3><span class="muted small" data-page-node-id="fVNEYWHoqCxEQYG68lZ63x">情景假设，非预测</span></div>
+        <div class="table-wrap" data-page-node-id="DUsCdZ4DEtqcq9Ifq23ZKv"><table class="table" id="exitTable" data-page-node-id="KxB7HNoQhlWfGngLBP7Q6g"></table></div>
+        <p class="disclaimer-note" data-page-node-id="1ioR9jAOcpGoF7f4KEaAgG">测算基于成本价、近期高点与 ATR 波动区间，仅用于设定观察条件；实际离场需结合趋势、量能与消息面确认。</p>
+      </div>
+    </section>
+
+    <!-- 情绪可视化 -->
+    <section class="view" id="view-sentiment" data-page-node-id="2FJj8QRU0wI1I9mjT8PNpd">
+      <div class="page-head" data-page-node-id="ODLkUYKcT1qVxnJzBzIAZy"><div data-page-node-id="RQXgN6gMOWYfEDbuQtyDka"><h2 data-page-node-id="3CFwWemzsoTH7cNvSGz6F5">情绪分析可视化</h2><p class="sub" data-page-node-id="EHJimF55HJOZTe1JjjJcZA">将情报情绪分、影响强度、持续时长与盘中情绪演变转成图表，并提供单只自选股情绪看板</p></div>
+        <button id="exportSentimentBtn" class="btn btn-ghost btn-sm" data-page-node-id="pUTp2YL0936XO4CjmCJzg9">导出情绪图</button>
+      </div>
+      <div class="card sent-stock-panel">
+        <div class="card-head">
+          <h3>单只自选股情绪看板</h3>
+          <div class="form-row compact">
+            <select id="sentStockSelect" class="input select-w"></select>
+            <button id="sentStockRefreshBtn" class="btn btn-ghost btn-sm">更新分时</button>
+          </div>
+        </div>
+        <div id="sentStockEmpty" class="empty">添加自选股后查看单股情绪</div>
+        <div id="sentStockBoard" class="hidden">
+          <div class="sent-board-grid">
+            <div class="card sent-gauge-card">
+              <div class="card-head"><h3 id="sentStockTitle">综合情绪</h3><span id="sentStockMeta" class="muted small"></span></div>
+              <div id="stockSentGauge" class="chart chart-viz"></div>
+            </div>
+            <div class="card sent-factor-card">
+              <div class="card-head"><h3>情绪因子分解</h3><span class="muted small">缺失因子不参与合成</span></div>
+              <div id="stockFactorCards" class="sent-factors"></div>
+              <div id="stockFactorRadar" class="chart chart-sent"></div>
+            </div>
+          </div>
+          <div class="viz-grid">
+            <div class="card"><div class="card-head"><h3>该股情报时间线</h3><span class="muted small">气泡大小表示影响强度</span></div><div id="stockNewsTimeline" class="chart chart-viz"></div></div>
+            <div class="card"><div class="card-head"><h3>该股盘中情绪</h3><span class="muted small">分时价格与关键节点推演</span></div><div id="stockIntradaySent" class="chart chart-viz"></div></div>
+          </div>
+          <div id="stockNewsList" class="sent-news-list"></div>
+        </div>
+      </div>
+
+      <div class="viz-grid" data-page-node-id="pEjiCdD8n2na5ZDqRQmqc0">
+        <div class="card" data-page-node-id="4TZrnP7Etl8tix7X4bx4Tq"><div class="card-head" data-page-node-id="t9NVhOCFr3zQOt0AdFKCDz"><h3 data-page-node-id="o2OsQddDgB8fnC3nVKLy3G">整体情绪温度</h3><span class="muted small" data-page-node-id="6Fx0jwJeXyqRd6r2246EpH">加权情绪分</span></div><div id="sentimentGauge" class="chart chart-viz" data-page-node-id="37YpmfBCWZZGuQCIlnOlYc"></div></div>
+        <div class="card" data-page-node-id="o1ZaaJH0fggGqSbJ0aGiNu"><div class="card-head" data-page-node-id="pAzFqo3iRRO1i0Fjf045os"><h3 data-page-node-id="qOQpKAL5tyd1If2NcXgBM2">影响强度分布</h3></div><div id="impactChart" class="chart chart-viz" data-page-node-id="jEhjKgYjYWOU25J1YFOqXF"></div></div>
+        <div class="card" data-page-node-id="X79ziSE6gNAwZBncvt6SIi"><div class="card-head" data-page-node-id="v4JanG9ynceGZKhm7HEHNC"><h3 data-page-node-id="boESo55yueGZMcRCnK4Rzi">预计影响时长</h3><span class="muted small" data-page-node-id="Nz4k29rqtgI7E4D8fnaGbK">交易日</span></div><div id="durationChart" class="chart chart-viz" data-page-node-id="jwFY8NzHNkiQdFWpDy3lAg"></div></div>
+        <div class="card" data-page-node-id="Idp4pF9XNZtFlCpEV1NmRE"><div class="card-head" data-page-node-id="esYUnjo9wBbvuDpH8bqDl0"><h3 data-page-node-id="D1grAIeRjwUmP56iMq80eT">个股情绪对比</h3></div><div id="stockSentimentChart" class="chart chart-viz" data-page-node-id="RE5zGHfUvWU7eLpwGpHUYH"></div></div>
+      </div>
+      <div class="card" data-page-node-id="QF91hurCNsbZe81ci2ediG">
+        <div class="card-head" data-page-node-id="B2yTTDt5W9qoW7ingVrnNJ"><h3 data-page-node-id="1OfixmatG4ArEJ7f0qr2Xv">情报情绪时间线</h3><span class="muted small" data-page-node-id="oZNCqn5U2bmwCtkUsjCDh3">气泡大小表示影响强度；红色偏多、绿色偏空</span></div>
+        <div id="newsTimelineChart" class="chart chart-viz-lg" data-page-node-id="n7a2VJwvBTpyY6MegDwz3s"></div>
+      </div>
+      <div class="card" data-page-node-id="axWNG1euYF2BGcsYCdmJFq">
+        <div class="card-head" data-page-node-id="RHTCcyIo3dhCfFNOAfTo8C"><h3 data-page-node-id="wq6PuMPwjkOp6GKDW8FQUV">盘中情绪曲线</h3><span class="muted small" data-page-node-id="gv0zV8LkGok4dQo5jDESHz">按分时价格与关键节点推演，日内参考指标</span></div>
+        <div id="intradaySentimentChart" class="chart chart-sent" data-page-node-id="kdbnApN2hF50wyrhkIE93C"></div>
+        <p class="disclaimer-note" data-page-node-id="F6HLEQTk5BuLUMJaKIAfOX">情绪分为规则化统计指标，不等同于市场真实情绪，也不构成投资建议。</p>
+      </div>
+    </section>
+
+    <!-- 营业部与游资 -->
+    <section class="view" id="view-lhb">
+      <div class="page-head">
+        <div><h2>营业部与游资操作记录</h2><p class="sub">龙虎榜席位买卖明细、市场惯称游资识别、上榜后表现与自己的备注</p></div>
+        <div class="form-row compact">
+          <select id="lhbStockSelect" class="input select-w"></select>
+          <select id="lhbLimit" class="input select-s">
+            <option value="10">近 10 次</option>
+            <option value="20" selected>近 20 次</option>
+            <option value="50">近 50 次</option>
+            <option value="0">全部</option>
+          </select>
+          <button id="lhbSyncBtn" class="btn btn-primary">同步龙虎榜</button>
+          <button id="lhbExportBtn" class="btn btn-ghost btn-sm">导出 CSV</button>
+        </div>
+      </div>
+
+      <div class="card" id="dailyLhbCard">
+        <div class="card-head">
+          <h3>当日龙虎榜（全市场）</h3>
+          <div class="form-row compact">
+            <input id="dailyLhbDate" type="date" class="input" style="width:auto" />
+            <select id="dailyLhbSort" class="input select-s">
+              <option value="BILLBOARD_NET_AMT">按净买入额</option>
+              <option value="CHANGE_RATE">按涨跌幅</option>
+              <option value="ACCUM_AMOUNT">按成交额</option>
+            </select>
+            <select id="dailyLhbFilter" class="input select-s">
+              <option value="all">全部上榜</option>
+              <option value="buy">净买入</option>
+              <option value="sell">净卖出</option>
+            </select>
+            <button id="dailyLhbLoadBtn" class="btn btn-primary btn-sm">加载榜单</button>
+            <button id="dailyLhbExportBtn" class="btn btn-ghost btn-sm">导出 CSV</button>
+          </div>
+        </div>
+        <div id="dailyLhbHint" class="hint"></div>
+        <div id="dailyLhbStats" class="stat-grid"></div>
+        <div id="dailyLhbList" class="lhb-list"><div class="empty">选择交易日后点击「加载榜单」查看当日全市场上榜个股与席位</div></div>
+      </div>
+
+      <div id="lhbHint" class="hint"></div>
+      <div id="lhbStats" class="stat-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>席位资金结构</h3><span id="lhbChartMeta" class="muted small"></span></div>
+          <div id="lhbChart" class="chart chart-viz-lg"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>营业部 / 游资排行</h3><span class="muted small">按净买入额排序</span></div>
+          <div class="table-wrap"><table class="table" id="lhbRankTable"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>上榜记录与席位明细</h3>
+          <div class="form-row compact">
+            <select id="lhbFilter" class="input select-s">
+              <option value="all">全部席位</option>
+              <option value="游资">仅游资</option>
+              <option value="机构">仅机构</option>
+              <option value="陆股通">仅陆股通</option>
+            </select>
+          </div>
+        </div>
+        <div id="lhbList" class="lhb-list"><div class="empty">选择自选股后同步龙虎榜数据</div></div>
+      </div>
+      <div class="side-note lhb-note">席位数据来自东方财富公开龙虎榜披露，游资别名为市场惯称、非官方身份认定，需自行核实；上榜后涨跌为接口给出的历史区间统计，不代表未来表现。本模块仅供参考，不构成投资建议。</div>
+    </section>
+
+    <!-- 分时与复盘 -->
+    <section class="view" id="view-review" data-page-node-id="SVFeNKKl6qASSTHvOnxXDh">
+      <div class="page-head" data-page-node-id="jGa6656XGiIn8byFqS5dW1">
+        <div data-page-node-id="nhFKxx7JIVBIxTUHka5OwY"><h2 data-page-node-id="imHRjSHJKI4iGMv2S7tE5P">分时走势与每日情绪复盘</h2><p class="sub" data-page-node-id="mcqPiIDJ6HH54GsFv69pTq">实时采样分时数据，自动识别关键节点，收盘后生成情绪复盘</p></div>
+        <div class="form-row compact" data-page-node-id="hdPCOnHYMYfO1qOfW0rAKa">
+          <select id="reviewStockSelect" class="input select-w" data-page-node-id="OScrICwr0ECTwk2Z5Jw01a"></select>
+          <input id="reviewDate" class="input" type="date" data-page-node-id="RzWGDsRmSQzZfrYkySAI5N" />
+          <button id="reviewRefreshBtn" class="btn btn-ghost btn-sm" data-page-node-id="Ktj63fKH2HC03dd1HTCRRl">刷新分时</button>
+          <button id="reviewAiBtn" class="btn btn-primary btn-sm" data-page-node-id="GC7L8POPOO9AOHFFsFb5R2">生成当日复盘</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="reviewStats" data-page-node-id="sYjCimDBtZ29iAE1Bm6GQF"></div>
+
+      <div class="card" data-page-node-id="vGU3fTHxEaPhMEZyT5A9EA">
+        <div class="card-head" data-page-node-id="VHDx6BSMz4uw8G9Iu19nag"><h3 id="intradayTitle" data-page-node-id="0wffYWt7kJYEU3Rjxzzv3k">当日分时走势</h3><span id="intradayMeta" class="muted small" data-page-node-id="5jxQnWHAePEU1ImOCLTRwm"></span></div>
+        <div id="intradayChart" class="chart chart-intraday" data-page-node-id="548PEwdCW3VzC0JpKQMvpg"></div>
+        <p class="disclaimer-note" data-page-node-id="W1zAFZLHSYfHKQEocBCbkM">分时数据来自腾讯公开接口，每分钟采样一次；成交量柱为每分钟增量。关键节点由规则自动识别，仅用于复盘标记。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>实时五档盘口</h3><span id="orderBookTime" class="muted small"></span></div>
+          <div id="orderBookBox" class="orderbook-box"><div class="muted">盘中自动更新；休市时可能显示最近收盘快照</div></div>
+          <p class="disclaimer-note">五档为当前时刻快照，无法回溯历史分钟；买/卖量为挂单量（手）。外盘/内盘为主动买卖成交手数。</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>逐笔成交</h3><span class="muted small">最近成交明细</span></div>
+          <div id="tickList" class="tick-list"><div class="muted">盘中自动更新；逐笔方向为交易所主动买卖标识</div></div>
+          <p class="disclaimer-note">逐笔为当前时刻最近成交，仅作实时参考，不代表历史时点回放。</p>
+        </div>
+      </div>
+
+      <div class="grid-2" data-page-node-id="pHGZduHW15cySCHkL0Aaxf">
+        <div class="card" data-page-node-id="L3TKCBeqjCiPzOlNH9EQdY">
+          <div class="card-head" data-page-node-id="0Muqc9YqgiyxRvl2npAdm9"><h3 data-page-node-id="oxBpunJZ8DGulHCufYgau3">关键节点</h3><span class="muted small" data-page-node-id="UBu7xB8JkajUoWUumVYexW">自动识别 + 手动备注</span></div>
+          <div class="form-row compact" data-page-node-id="0KylOKfb8v63wQoc2VHgpt">
+            <input id="eventTime" class="input" placeholder="时间 如 10:30" maxlength="5" data-page-node-id="NyxP5i9XoJP4dVPhzPUHxb" />
+            <select id="eventKind" class="input select-s" data-page-node-id="JYWLDltyrAvW8q77l5TROO">
+              <option value="manual" data-page-node-id="kbHiz2ta3MtZW1aaIKSE81">手动备注</option>
+              <option value="breakout" data-page-node-id="VuWYmxurfyAIOdzKf6regr">突破/新高</option>
+              <option value="pullback" data-page-node-id="Ur9MSFNkC56OxKNtWCYVP7">跌破/新低</option>
+              <option value="volume" data-page-node-id="pB494jOZwbUUEcZEakCids">放量异动</option>
+              <option value="reversal" data-page-node-id="ds8yRjn0PoW5dGtj8YGCwG">快速反转</option>
+              <option value="trade" data-page-node-id="rbpjojyGFrVSpuh8SKW0wL">交易执行</option>
+            </select>
+            <input id="eventNote" class="input" placeholder="记录当时的判断或操作" data-page-node-id="UaRPs5EHKKUWmWk8PbVeQy" />
+            <button id="addEventBtn" class="btn btn-ghost btn-sm" data-page-node-id="DQCLrGm4gKVpVA3vGxPN6t">添加节点</button>
+          </div>
+          <div class="table-wrap" data-page-node-id="jVBYpLLLFAjloTCBZMuRj2"><table class="table" id="eventTable" data-page-node-id="LbTEvuSXcsMtNLpgptty3p"></table></div>
+        </div>
+        <div class="card" data-page-node-id="LToGEx8onSK55TnVTYbfaq">
+          <div class="card-head" data-page-node-id="RlubL9zWEUsaELgYP8ObxJ"><h3 data-page-node-id="CJvGCpbvttIy7eHCAyAzou">每日情绪复盘</h3><select id="reviewHistory" class="input select-w" data-page-node-id="GAPyjFFbxTSbTgipdhHHAN"><option value="" data-page-node-id="yyPoGeWQF3zLvUJKifRNd3">当前生成</option></select></div>
+          <div id="reviewText" class="ai-text review-text" data-page-node-id="FOp8XL64FBQtKKPzXUxg5Y">点击「生成当日复盘」，结合分时走势、关键节点、资金与情报生成当日情绪分析。</div>
+          <div class="form-row compact" data-page-node-id="vrjcWlKrTCREeb7YngfWR2">
+            <button id="saveReviewBtn" class="btn btn-ghost btn-sm" data-page-node-id="JaPZYX0T77vwzn4GpuPxD0">保存复盘</button>
+            <span id="reviewHint" class="hint" data-page-node-id="zKh6zqY8yjDs9ynX41mhPp"></span>
+          </div>
+          <p class="disclaimer-note" data-page-node-id="di1YeHUXzbhPJcx8bplury">复盘基于公开数据与规则/AI 推演，不构成投资建议。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 情报 -->
+    <section class="view" id="view-intel" data-page-node-id="9RnuVvR5CCHy3dbrJXh4nv">
+      <div class="page-head" data-page-node-id="KCVS5CV1uE5Ng0ta9uYZnL"><div data-page-node-id="ZfBDuy3aiJ9DdYdhHeTLBm"><h2 data-page-node-id="KZiIRZ7DYjaBzbRpAFU4KG">盘前情报与情绪</h2><p class="sub" data-page-node-id="dbpQYsePHUUJ8VAYYophL0">盘前生成基准，盘中持续自动跟踪新消息、情绪变化与影响时长；外部盘 14 点档自动做一次盘中验证</p></div>
+        <button id="summarizeBtn" class="btn btn-primary" data-page-node-id="FPSyai46G1bDSHrzAtbq7D">AI 汇总今日情绪</button>
+      </div>
+      <div class="card intel-auto-card" id="intelAutoCard">
+        <div class="ia-head">
+          <div class="ia-title"><h3>情报自动更新</h3><span id="intelAutoState" class="pill">已开启</span></div>
+          <div class="form-row compact">
+            <label class="check"><input id="intelAuto" type="checkbox" checked /> 自动更新</label>
+            <select id="intelInterval" class="input select-s">
+              <option value="1">每 1 分钟</option>
+              <option value="3" selected>每 3 分钟</option>
+              <option value="5">每 5 分钟</option>
+              <option value="10">每 10 分钟</option>
+            </select>
+            <button id="intelRefreshBtn" class="btn btn-ghost btn-sm">立即更新</button>
+          </div>
+        </div>
+        <div id="intelAutoMeta" class="ia-meta muted small"></div>
+        <div id="intelAutoBars" class="ia-bars"></div>
+      </div>
+      <div class="card" id="intelTimelineCard">
+        <div class="card-head"><h3>盘中情报演进</h3><span id="intelTimelineMeta" class="muted small"></span></div>
+        <div id="intelTimeline" class="ia-timeline"><div class="empty">暂无盘中进展，等待自动跟踪</div></div>
+      </div>
+      <div class="card" id="globalCard">
+        <div class="card-head"><h3>外部盘总结 <span class="muted small">美股 · 日股 · 韩股</span></h3>
+          <div class="form-row compact"><span id="globalMeta" class="muted small"></span><button id="globalRefreshBtn" class="btn btn-ghost btn-sm">刷新</button></div>
+        </div>
+        <div id="globalTiles" class="gm-tiles"></div>
+        <div id="globalQuant" class="gm-quant"></div>
+        <div class="gm-grid">
+          <div class="gm-box"><div class="gm-box-title">主要指数涨跌对比 <span class="muted small">%</span></div><div id="globalCompareChart" class="chart chart-gm"></div></div>
+          <div class="gm-box"><div class="gm-box-title">信息要点 <span id="globalHlCount" class="muted small"></span></div><div id="globalHighlights" class="gm-highlights"></div></div>
+        </div>
+        <div class="gm-grid">
+          <div class="gm-box"><div class="gm-box-title">外围风险偏好分 <span class="muted small">-100 ~ +100 · 真实行情计算</span></div><div id="globalGauge" class="chart chart-gm"></div></div>
+          <div class="gm-box"><div class="gm-box-title">三市场传导强度 <span class="muted small">由收盘涨跌幅换算</span></div><div id="globalStrengthChart" class="chart chart-gm"></div></div>
+        </div>
+        <div class="gm-grid">
+          <div class="gm-box"><div class="gm-box-title">板块影响方向 × 强度 <span class="muted small">模型推断</span></div><div id="globalSectorChart" class="chart chart-gm"></div></div>
+          <div class="gm-box"><div class="gm-box-title">开盘验证信号 <span class="muted small">含量化阈值</span></div><div id="globalSignals" class="gm-signals"></div></div>
+        </div>
+        <div id="globalIntraday" class="gm-intraday"></div>
+        <div id="globalRef" class="gm-ref"></div>
+        <p id="globalQuantNote" class="disclaimer-note"></p>
+        <p id="globalDisclaimer" class="disclaimer-note"></p>
+      </div>
+      <div class="card" data-page-node-id="WvWsd35TP0HQ0p5I2GNv3T">
+        <div class="card-head" data-page-node-id="jOqfO5I7D4cSMZhZq8hi65"><h3 data-page-node-id="7lbgzXofsTKA6roapeqo1c">情报库</h3><select id="newsFilter" class="input select-w" data-page-node-id="lkv4ZUnMYMFCtLoBpadh3K"><option value="ALL" data-page-node-id="nbKRbDox2Q6LxkSmRhBio1">全部自选股</option></select></div>
+        <div id="newsList" class="news-list" data-page-node-id="XkiSv6EoCJFHngdT3DcNxN"></div>
+      </div>
+      <div class="card hidden" id="summaryCard" data-page-node-id="6UDQSPEqSObGi6sbDHlxjl">
+        <div class="card-head" data-page-node-id="HSs3TRzHVZuJLOKUcLA9h5"><h3 data-page-node-id="byJbLAK90VeXhAPUj8pex8">AI 情绪汇总</h3>
+          <div class="form-row compact"><span id="summaryMeta" class="muted small"></span><button id="saveSummaryBtn" class="btn btn-ghost btn-sm" data-page-node-id="KDEIuR4rpG8nunD3CYyfHY">存入档案</button></div>
+        </div>
+        <div id="summaryHighlights" class="sum-highlights"></div>
+        <div id="summaryLifecycle" class="sum-lifecycle"></div>
+        <div class="sum-viz-grid">
+          <div class="sum-viz-box"><div class="sum-viz-title">情绪温度 <span class="muted small">加权分</span></div><div id="summaryGauge" class="chart chart-sum"></div></div>
+          <div class="sum-viz-box"><div class="sum-viz-title">影响强度分布</div><div id="summaryImpact" class="chart chart-sum"></div></div>
+          <div class="sum-viz-box"><div class="sum-viz-title">预计影响时长 <span class="muted small">交易日</span></div><div id="summaryDuration" class="chart chart-sum"></div></div>
+        </div>
+        <div class="sum-key-head"><h4>重点关注 · TOP 3</h4><span class="muted small">按影响强度 × 情绪绝对值排序</span></div>
+        <div id="summaryTop" class="sum-top-list"></div>
+        <details id="summaryRawWrap" class="sum-raw"><summary>AI 研判原文（展开查看完整分析）</summary><div id="summaryText" class="ai-text" data-page-node-id="yq0oZsPzKKMxMtwlIZIKz7"></div></details>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section class="view" id="view-ai" data-page-node-id="3BouQbzg4cefa5nPmXLJPC">
+      <div class="page-head" data-page-node-id="twSWwIyEHdNi3hI4V9gJeF"><div data-page-node-id="5nSWmxtrCQxL0NnANNzL9z"><h2 data-page-node-id="oDO0cD4CGvVWLTjCq2TbxX">AI 助理</h2><p class="sub" data-page-node-id="IHG7p3cDCNGC3HwTRPo4g4">盘中自动跟踪大盘与自选股进展，定时研判并汇报工作内容；也可随时对话提问</p></div>
+        <select id="aiStockSelect" class="input select-w" data-page-node-id="XdMoCfdYgVNSDRhhpFx9LA"><option value="_MARKET_" data-page-node-id="tjQNkdI040ZfvWHoCMw75e">大盘 / 综合</option></select>
+      </div>
+      <div class="card" id="assistantControlCard">
+        <div class="card-head"><h3>自动助理</h3><span id="assistantStatus" class="pill">未开启</span></div>
+        <div class="form-row compact">
+          <label class="check"><input id="assistantAuto" type="checkbox" checked /> 开启自动分析</label>
+          <select id="assistantInterval" class="input select-s">
+            <option value="5">每 5 分钟</option>
+            <option value="15" selected>每 15 分钟</option>
+            <option value="30">每 30 分钟</option>
+            <option value="60">每 60 分钟</option>
+          </select>
+          <button id="assistantRunBtn" class="btn btn-primary btn-sm">立即分析并汇报</button>
+          <span id="assistantNext" class="muted small"></span>
+        </div>
+        <div id="assistantHint" class="hint"></div>
+        <p class="muted small" style="margin:8px 0 0">盘中按周期扫描大盘与自选股，生成研判并归档；休市时自动任务待命，可随时手动触发。</p>
+      </div>
+      <div class="card" id="assistantLogCard">
+        <div class="card-head"><h3>工作汇报</h3><span id="assistantLogMeta" class="muted small"></span></div>
+        <div id="assistantLog" class="assistant-log"><div class="empty">暂无自动汇报，点击「立即分析并汇报」开始</div></div>
+      </div>
+      <div class="card chat-card" data-page-node-id="ZjPs4vkige61IAUujhMWCO">
+        <div id="chatLog" class="chat-log" data-page-node-id="5IsCr2m8ordqTvFXvVRpuD">
+          <div class="chat-msg assistant" data-page-node-id="mDAFi1B1NSBMtdBVPBVBGI">你好，我是你的 AI 助理。盘中会自动扫描大盘与自选股并按周期汇报；你也可以在这里追问，我会结合实时行情、历史资金流和情报库梳理状态与观察重点。请注意：我不提供确定性涨跌预测。</div>
+        </div>
+        <div class="chat-input-row" data-page-node-id="4tiAtbSHbRqAMaUl9E341k">
+          <input id="chatInput" class="input" placeholder="例如：结合资金流和最新消息，梳理贵州茅台当前的关键观察点" data-page-node-id="Vw8zF78TTDabciKvXcjgwg" />
+          <button id="chatSendBtn" class="btn btn-primary" data-page-node-id="GfyohYPr5CWqlGFfHdr15J">发送</button>
+          <button id="chatStopBtn" class="btn btn-ghost hidden" data-page-node-id="ikcScYyBWwKOSgDaK1OOAB">停止</button>
+        </div>
+        <div class="chat-quick" data-page-node-id="6ENwFVl9Q5KRDLuSyPVOjT">
+          <button class="chip" data-q="总结今天大盘状态与主要风险" data-page-node-id="aiCcXTVQPkMHdQtGfk7maL">大盘状态</button>
+          <button class="chip" data-q="这只股票近 10 日资金流有什么特征？" data-page-node-id="bKHB5MjXEzhpJUVmPXeA4V">资金特征</button>
+          <button class="chip" data-q="当前持仓的离场收益情景如何测算？" data-page-node-id="I3BUE67xGFK6GP3IuLZDq2">离场测算</button>
+          <button class="chip" data-q="最近哪些消息可能影响情绪，预计持续多久？" data-page-node-id="xYrybVjUWZHSeMHc7IHZBE">情绪影响</button>
+        </div>
+        <p id="chatDisclaimer" class="disclaimer-note" data-page-node-id="16Spq34wd2VRULIluEdAmG"></p>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view" id="view-settings" data-page-node-id="5xhRsSmd5VrHq2FZ2ygzPP">
+      <div class="page-head" data-page-node-id="XZiSmImZwMggRMopopMJdc"><div data-page-node-id="z6HFHATAktvrI0zYts6ouH"><h2 data-page-node-id="f0E0YFK7U1PKbZHHLzNJjn">设置</h2><p class="sub" data-page-node-id="Wrpy52y5lPIBulFdaUMGJa">预警阈值与数据管理</p></div></div>
+      <div class="card" data-page-node-id="dBLVLbWe6ON9LhwJRvmOqp">
+        <div class="card-head" data-page-node-id="1iLHhouVZ9JAJiCHBdeP8d"><h3 data-page-node-id="y5QZ6N6zYUxbHLGxkyGlUv">预警与刷新</h3></div>
+        <div class="form-grid" data-page-node-id="qxefWPb402Ge8EC9IAAmvW">
+          <div class="field" data-page-node-id="bqlHmAp1cupLDex1SpHm7N"><label data-page-node-id="10QVOOIDHsJIVhoMnEZ0Jr">日内涨跌幅异动阈值（%）</label><input id="setAlertPct" class="input" type="number" step="0.5" value="4" data-page-node-id="uw7vZLuN16uAFh59VNQoRj" /></div>
+          <div class="field" data-page-node-id="iFCZx9LF50HQbyx53kt1QS"><label data-page-node-id="apoeC6pm1n6zEpeyh8QH77">放量倍数阈值</label><input id="setVolRatio" class="input" type="number" step="0.5" value="2" data-page-node-id="Q6lCUWCvBgwDjMj3CTDMa0" /></div>
+          <div class="field" data-page-node-id="KRxuoaU4hQTBpYWr5VBnk6"><label data-page-node-id="QJYFNTJXF3iaa0EQNz9QlA">主力净额提醒（万元）</label><input id="setFlowThreshold" class="input" type="number" step="1000" value="5000" data-page-node-id="25CSjjJqZJzbuGVNK689Wn" /></div>
+          <div class="field" data-page-node-id="fDRngPdFfSLYKiyKh4jTJ2"><label data-page-node-id="RNzjGc32G9L6lW1XI1q2pX">自动刷新间隔（秒）</label><input id="setRefreshSec" class="input" type="number" step="5" value="30" data-page-node-id="FUby4njPAdnjLUWIOHnLJF" /></div>
+          <div class="field"><label>AI 助理自动分析</label><select id="setAssistantAuto" class="input"><option value="1">开启</option><option value="0">关闭</option></select></div>
+          <div class="field"><label>自动分析周期（分钟）</label><input id="setAssistantInterval" class="input" type="number" step="5" min="5" max="120" value="15" /></div>
+        </div>
+        <label class="check" data-page-node-id="y5ZxuuG00EUeBHhjjOqcA5"><input id="setAutoSnapshot" type="checkbox" checked data-page-node-id="66FIfSvXp4WtIeiYneY3sO" /> 盘中自动写入每日快照到历史库</label>
+        <button id="saveSettingsBtn" class="btn btn-primary" data-page-node-id="QQ6Gpl6IrwBDsTC4VuQGwm">保存设置</button>
+        <div id="settingsHint" class="hint" data-page-node-id="z6axXXCHopOc5BEOFt40Yq"></div>
+      </div>
+      <div class="card" data-page-node-id="OYxi1Wa8t0VIXz07MKv3ni">
+        <div class="card-head" data-page-node-id="jmDxcbjcJ44tKPt1lKC2cF"><h3 data-page-node-id="ODT6y388eWpi31bOm4Jjzr">数据管理</h3></div>
+        <p class="muted" data-page-node-id="KRcI9syaGO5qxJEqNLYH2G">历史行情与资金流保存在云端数据库，按账号隔离。点击回溯会用公开接口补全最近 120 个交易日数据。</p>
+        <button id="settingsBackfillBtn" class="btn btn-ghost" data-page-node-id="LPDbQgEvaIqj8KNSpfyUyq">回溯全部自选股历史</button>
+      </div>
+      <div class="card" data-page-node-id="Ptx4zIfYBjnbuFW0NhJ7ua">
+        <div class="card-head" data-page-node-id="g8pFSVPdNXVHrl5XhdPr0F"><h3 data-page-node-id="DtDHl658Iv2rm2gCKK0Kmt">说明与口径</h3></div>
+        <ul class="notes" data-page-node-id="PitsVuD8XKxCjGlDJAHX2M">
+          <li data-page-node-id="ANvy6tMRXQ1DRSviMj65dK">实时行情与分时来自腾讯公开接口，K 线/资金流来自腾讯或东方财富公开接口，可能存在延迟，非交易所逐笔数据；板块清单与成分股映射为腾讯自选股口径的定期快照（成分股调整可能有滞后），板块涨幅/换手为实时行情；龙虎榜席位来自东方财富公开披露，游资别名为市场惯称而非官方认定。</li>
+          <li data-page-node-id="DYRyASD6IlcqkWbIZjc52u">分时每分钟采样一次；关键节点由规则识别，可手动补录；情绪分由价格位置、趋势、节点与情报情绪加权得出。</li>
+          <li data-page-node-id="GNTlAS4zfANq1V03tm5MRV">"主力/散户"仅为按成交单大小划分的统计代理指标，无法识别真实账户身份，参考意义有限。</li>
+          <li data-page-node-id="Z6p1mHRbmwizGDUUnP5FUO">异动提醒为盘中辅助信号，触发不等于买卖建议；突破需收盘确认或次日延续。</li>
+          <li data-page-node-id="yDOnf2tbY1htjvAoBbasEv">AI 助理基于最近一次行情刷新做自动分析，盘中按设定周期执行，休市时待命；所有 AI 输出基于公开数据与情景推演，不构成投资建议。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- K线弹窗 -->
+<div id="klineModal" class="modal-mask hidden">
+  <div class="modal-panel kline-modal-panel" role="dialog" aria-modal="true" aria-label="K线详情">
+    <div class="modal-head">
+      <div>
+        <h3 id="klineModalTitle">K线详情</h3>
+        <div id="klineModalMeta" class="muted small"></div>
+      </div>
+      <div class="form-row compact">
+        <select id="klineModalRange" class="input select-s">
+          <option value="60">近60日</option>
+          <option value="120" selected>近120日</option>
+          <option value="250">近250日</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" data-kline-modal-close>关闭</button>
+      </div>
+    </div>
+    <div id="klineModalChart" class="kline-modal-chart"></div>
+    <div class="modal-foot muted small">日线前复权，数据来自腾讯 / 东方财富公开接口；腾讯源下成交额为估算值。可滚轮缩放、拖拽平移。仅供参考，不构成投资建议。</div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" data-page-node-id="3T9G43hpRsImzkSZWZmSP4"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
